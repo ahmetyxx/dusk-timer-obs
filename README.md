@@ -28,11 +28,13 @@ Birden çok sahne kullanıyorsan **Yayın saati** seçeneğiyle önümüzdeki 24
 
 ## Custom stream screens
 
-The countdown above is free to use on your channel, including monetized streams. If you want a different visual treatment, a personalized screen starts at **$10 USD**. A matching Starting Soon, Be Right Back and Stream Ended set starts at **$20 USD**. The mountain design below is an example of the custom work.
+Dusk is free for personal and monetized streams. You can change the text, colors and timing in the editor without placing an order.
 
-[Ask about a custom design](https://github.com/ahmetyxx/dusk-timer-obs/issues/new?template=design-request.md) with your preferred colors, layout and a short public brief. An inquiry is free and creates no order. Issues are public. Keep personal, payment and account information private.
+For the separate mountain design shown below, [view my Afterglow package on Fiverr](https://www.fiverr.com/ahmetcanik699/create-three-animated-obs-stream-screens-with-a-custom-countdown). The **$20 USD** set includes three animated 1920 × 1080 scenes with your channel name, colors and countdown. It covers Starting Soon, Be Right Back and Stream Ended. The delivery window is three days with one revision.
 
 ![A separate example of the mountain theme in three palettes](mountains.webp)
+
+For a different layout, [describe the design you have in mind](https://github.com/ahmetyxx/dusk-timer-obs/issues/new?template=design-request.md). A single personalized screen starts at **$10 USD**. Issues are public, so leave out contact details, payment information and private files. For a Fiverr order, keep the entire conversation on Fiverr.
 
 ## Implementation and checks
 
