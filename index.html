@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Make a free, offline, single-file stream countdown for OBS Studio.">
+  <title>Dusk • OBS countdown studio</title>
+  <link rel="stylesheet" href="studio.css">
+  <script type="text/plain" id="stage-style">
+    *{box-sizing:border-box}
+    html,body{height:100%;width:100%;margin:0;overflow:hidden;background:transparent}
+    body{--warm:#ffaf72;--mid:#e8765c;--sky:#742d5d;--deep:#170f30;--back:#08091a;--paper:#fff9ec;font:600 16px Arial,Helvetica,sans-serif;color:var(--paper);display:grid;place-items:center;isolation:isolate}
+    body[data-theme="tide"]{--warm:#75f5d8;--mid:#2ca8bf;--sky:#114871;--deep:#062036;--back:#041621;--paper:#efffff}
+    body[data-theme="iris"]{--warm:#ffb6f4;--mid:#b66bfb;--sky:#5a388e;--deep:#211a57;--back:#0c0924;--paper:#fff7ff}
+    .backdrop{background:radial-gradient(ellipse 80% 130% at 50% 127%,var(--warm) 0%,var(--mid) 27%,var(--sky) 45%,var(--deep) 67%,var(--back) 93%);position:absolute;inset:0;z-index:-1;overflow:hidden}
+    .clear .backdrop{display:none}
+    .clear .card{filter:drop-shadow(0 0 1.6vmin #030616ba) drop-shadow(0 .35vmin .3vmin #020518d9)}
+    .orbits{position:absolute;bottom:-85vmin;left:50%;width:157vmin;height:157vmin;transform:translateX(-50%) rotate(-20deg);animation:sweep 60s linear infinite;border:1px solid #ffffff18;box-shadow:0 0 0 7vmin #ffffff06,0 0 0 17vmin #ffffff05,0 0 0 28vmin #ffffff04;border-radius:50%}
+    .orbits:after,.orbits:before{content:"";position:absolute;inset:7vmin;border-radius:50%;border:1px dashed #ffffff0d}
+    .orbits:before{inset:-7vmin;border-style:solid}
+    .orbits b{height:1.1vmin;width:1.1vmin;position:absolute;border-radius:100%;left:49.65%;top:-.55vmin;background:var(--warm);box-shadow:0 0 2vmin var(--warm)}
+    .sky{width:100%;height:100%;position:absolute;inset:0}
+    .sparks{animation:shimmer 4s ease-in-out infinite alternate}
+    .horizon{position:absolute;bottom:0;width:100%;height:29%;overflow:visible}
+    .card{height:68vmin;width:min(73vw,118vmin);text-align:center;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;position:relative;transform:translateY(-6vmin);filter:drop-shadow(0 .8vmin 2vmin #190a2438)}
+    .tag,.caption,.brand{min-width:0}
+    .tag{height:6.8vmin;display:flex;align-items:center;justify-content:center;gap:1.7vmin;width:100%}
+    .sigil{color:var(--warm);height:5.1vmin;width:5.1vmin;flex-shrink:0}
+    .brand{max-width:76%;display:flex;align-items:center;justify-content:center}
+    #channel,#headline{display:block;flex:none;white-space:nowrap;transform-origin:center center}
+    #channel{font-size:3.1vmin;text-transform:uppercase;letter-spacing:.48vmin;font-weight:700}
+    #time{font-variant-numeric:tabular-nums;font-weight:700;font-size:26vmin;line-height:1.08;letter-spacing:-1.4vmin;position:relative;padding-right:1vmin;white-space:nowrap;margin:2.2vmin 0 .7vmin}
+    .caption{display:flex;align-items:center;justify-content:center;width:100%}
+    #headline{font-size:4.6vmin;font-weight:600;letter-spacing:.15vmin}
+    #ticks{display:flex;width:53vmin;height:3.6vmin;align-items:end;justify-content:space-between;margin:4vmin auto 1.4vmin}
+    i{width:max(1px,.2vmin);height:1.1vmin;background:#fff8;display:block}
+    i.tall{height:2.6vmin}
+    i.on{background:var(--warm)}
+    .meter{height:max(2px,.4vmin);width:53vmin;margin:0 auto;background:#fff3;overflow:hidden}
+    #rail{height:100%;background:var(--warm);transform:scaleX(0);transform-origin:left}
+    .ended #time,.ended #ticks,.ended .meter{display:none}
+    .ended #headline{font-size:10vmin}
+    .ended .caption{margin-top:4vmin;animation:welcome .6s ease-out both}
+    .clear .card{transform:none}
+    @keyframes welcome{from{opacity:0;transform:translateY(2vmin)}to{opacity:1;transform:none}}
+    @keyframes shimmer{from{opacity:.35}to{opacity:.9}}
+    @keyframes sweep{to{transform:translateX(-50%) rotate(340deg)}}
+    @media(orientation:portrait){.card{width:88vw;transform:translateY(-11vmin)}.orbits{width:208vmin;height:208vmin;bottom:-81vmin}.horizon{height:24%}#time{font-size:29vmin;margin-top:4vmin}#headline{font-size:6vmin}#channel{font-size:4vmin}}
+    @media(prefers-reduced-motion:reduce){.orbits,.sparks,.ended .caption{animation:none}}
+  </script>
+  <template id="scene">
+    <div class="backdrop" aria-hidden="true">
+      <div class="orbits"><b></b></div>
+      <svg class="sky" xmlns="http://www.w3.org/2000/svg">
+        <defs><pattern id="stars" x="0" y="0" width="29%" height="43%" patternUnits="objectBoundingBox" viewBox="0 0 260 260" preserveAspectRatio="none">
+          <g fill="#fff" opacity=".68"><circle cx="16" cy="72" r=".7"/><circle cx="43" cy="199" r=".55"/><circle cx="101" cy="235" r=".9"/><circle cx="170" cy="41" r=".7"/><circle cx="238" cy="162" r="1"/><circle cx="51" cy="112" r="1"/><circle cx="161" cy="157" r=".85"/><circle cx="139" cy="145" r=".5"/></g>
+          <path fill="#fff9" d="M81 24l.8 3.2 3.2.8-3.2.8L81 32l-.8-3.2L77 28l3.2-.8z"/>
+        </pattern></defs><rect width="100%" height="100%" fill="url(#stars)" class="sparks"/>
+      </svg>
+      <svg class="horizon" viewBox="0 0 1200 240" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 28Q108 15 256 74T615 163Q844 190 1200 40V240H0Z" fill="var(--sky)" opacity=".54"/>
+        <path d="M0 116Q212 212 476 153T919 47Q1113 2 1200 18V240H0Z" fill="var(--deep)" opacity=".58"/>
+        <path d="M0 19Q126 83 296 127T701 190Q917 191 1200 62V240H0Z" fill="var(--deep)"/>
+        <path d="M0 78Q172 122 317 187T743 190Q1014 173 1200 109V240H0Z" fill="var(--back)"/>
+        <path d="M0 78Q172 122 317 187T743 190Q1014 173 1200 109" fill="none" stroke="var(--warm)" stroke-width="1.2" opacity=".28"/>
+      </svg>
+    </div>
+    <main class="card">
+      <div class="tag"><svg class="sigil" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M6 23a14 14 0 0 1 28 0Z" fill="currentColor"/><path d="M2 27h36M8 32h24M14 37h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><div class="brand"><span id="channel"></span></div></div>
+      <div id="time" role="timer"></div>
+      <div class="caption"><span id="headline"></span></div>
+      <div id="ticks" aria-hidden="true"></div><div class="meter" aria-hidden="true"><div id="rail"></div></div>
+    </main>
+  </template>
+</head>
+<body>
+  <div class="workspace">
+    <header>
+      <div class="wordmark"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M6 23a14 14 0 0 1 28 0Z" fill="currentColor"/><path d="M2 27h36M8 32h24M14 37h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Dusk</div>
+      <span class="descriptor" data-tr="Yayın sayacı">Countdown studio</span>
+      <button id="language" type="button">Türkçe</button>
+    </header>
+    <main>
+      <div class="intro"><h1 data-tr="Yayına geri sayım">Stream countdown</h1>
+        <p data-tr="Tek bir HTML dosyası indir ve OBS’ye ekle. İnternetsiz çalışır.">Export a single HTML file for OBS Studio. Works offline.</p>
+      </div>
+      <form id="options">
+        <div class="preview-pane">
+          <div class="toolbar">
+            <span class="preview-badge"><b></b><span data-tr="Ön izleme">Preview</span></span>
+            <fieldset class="shapes">
+              <legend class="sr">Aspect ratio</legend>
+              <label><input type="radio" name="shape" value="wide" checked><span>16:9</span></label>
+              <label><input type="radio" name="shape" value="tall"><span>9:16</span></label>
+            </fieldset>
+          </div>
+          <div class="monitor"><div id="stage"><iframe id="preview" title="Live preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></div></div>
+          <div class="meta"><span id="size">1920 × 1080</span><button id="replay" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.7 7M4 4v6h6"/></svg><span data-tr="Yeniden başlat">Restart</span></button></div>
+        </div>
+        <div class="controls">
+          <fieldset class="themes">
+            <legend data-tr="Renkler">Palette</legend>
+            <div class="theme-row">
+            <label><input type="radio" name="theme" value="sunset" checked><span><i></i><b data-tr="Gün batımı">Sunset</b></span></label>
+            <label><input type="radio" name="theme" value="tide"><span><i></i><b data-tr="Deniz">Tide</b></span></label>
+            <label><input type="radio" name="theme" value="iris"><span><i></i><b data-tr="İris">Iris</b></span></label>
+            </div>
+          </fieldset>
+          <label><span data-tr="Kanal adı">Channel name</span><input id="name" type="text" value="NIGHT SHIFT" autocomplete="off" maxlength="32" dir="auto"></label>
+          <label><span data-tr="Sayaç çalışırken">While counting down</span><input id="heading" type="text" value="Starting soon" maxlength="44" autocomplete="off" dir="auto"></label>
+          <label><span data-tr="Süre bitince">When time is up</span><input id="ending" type="text" value="Welcome in" maxlength="44" autocomplete="off" dir="auto"></label>
+          <div class="duration">
+            <label><span data-tr="Dakika">Minutes</span><input id="mm" type="number" min="0" max="99" value="5" required inputmode="numeric"></label>
+            <label><span data-tr="Saniye">Seconds</span><input id="ss" type="number" min="0" max="59" value="0" required inputmode="numeric"></label>
+          </div>
+          <p id="error" hidden role="alert" data-tr="1 saniye ile 99 dakika 59 saniye arasında bir süre gir.">Choose a duration between 1 second and 99 minutes 59 seconds.</p>
+          <label class="check"><input id="transparent" type="checkbox"><span data-tr="Şeffaf arka plan">Transparent background</span></label>
+          <button id="save" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-tr="Sayacı indir">Download timer</span></button>
+          <p id="success" role="status" hidden data-tr="dusk-countdown.html hazır. OBS’ye yerel dosya olarak ekle.">dusk-countdown.html is ready to use as a local file in OBS.</p>
+        </div>
+      </form>
+      <details>
+        <summary data-tr="Sayacı OBS’ye nasıl eklerim?">How do I add this to OBS?</summary>
+        <ol>
+          <li data-tr="İndirdiğin dusk-countdown.html dosyasını sabit bir klasöre koy.">Move the downloaded dusk-countdown.html to a folder you plan to keep.</li>
+          <li data-tr="OBS’de Kaynaklar > Ekle > Tarayıcı’yı seç. Yerel dosya kutusunu işaretle ve indirdiğin dosyayı göster.">In OBS, open Sources, add a Browser source, select Local file and choose your download.</li>
+          <li data-tr="Genişliği ve yüksekliği ön izleme altındaki gibi ayarla. Tek dosya iki kadraja da uyar.">Set the width and height shown below the preview. One file adapts to both layouts.</li>
+          <li data-tr="Her girişte başa dönmesi için sahne etkin olduğunda tarayıcıyı yenile seçeneğini aç. Süre bitince kendi mesajın görünür.">Enable Refresh browser when scene becomes active to restart on each visit. The final message stays on screen until you refresh.</li>
+        </ol>
+      </details>
+    </main>
+    <footer><span data-tr="Tüm ayarlar bu tarayıcıda işlenir.">Everything is generated in your browser.</span><span>Dusk &nbsp; / &nbsp; 1.0</span></footer>
+  </div>
+  <script src="timer.js"></script>
+</body></html>
