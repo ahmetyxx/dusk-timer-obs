@@ -3,7 +3,7 @@ function displayCountdown(config) {
   'use strict';
   const get = id => document.getElementById(id);
   const pad = n => String(n).padStart(2, '0');
-  const {channel, heading, ending, seconds, transparent, theme} = config;
+  const {channel, heading, ending, seconds, deadline, transparent, theme} = config;
   const ticks = get('ticks');
   const number = get('time');
   const zone = get('headline');
@@ -31,13 +31,18 @@ function displayCountdown(config) {
   const start=performance.now();
   let current, index;
   function show() {
-    const elapsed=(performance.now()-start)/1000;
-    const left=Math.max(0,Math.ceil(seconds-elapsed));
+    // A fixed show time survives refresh and scene switches. A duration
+    // counts only from this source's load and ignores wall clock changes.
+    const remaining=deadline?(deadline-Date.now())/1000:seconds-(performance.now()-start)/1000;
+    const left=Math.max(0,Math.ceil(remaining));
     if(current!==left) {
       current=left;
-      number.textContent=pad(Math.floor(left/60))+':'+pad(left%60);
+      const hours=Math.floor(left/3600);
+      const clock=deadline && hours>0;
+      number.classList.toggle('long',clock);
+      number.textContent=(clock?pad(hours)+':':'')+pad(clock?Math.floor(left/60)%60:Math.floor(left/60))+':'+pad(left%60);
     }
-    const progress=Math.min(1,elapsed/seconds);
+    const progress=Math.max(0,Math.min(1,1-remaining/seconds));
     const at=Math.floor(progress*48);
     if(at!==index) {
       index=at;
@@ -73,11 +78,33 @@ function sceneDocument(configuration) {
     tr:{heading:'Yayın başlıyor',ending:'Hoş geldiniz'}
   };
   let lang='en',pending;
+  const hourInput=get('deadline');
+  const fixed=()=>form.elements.mode.value==='fixed';
+  function localMinute(date) {
+    const local=new Date(date.getTime()-date.getTimezoneOffset()*60000);
+    return local.toISOString().slice(0,16);
+  }
+  // The input is local civil time. Persist the instant, not a timezone-less string.
+  function instant() {
+    const s=hourInput.value;
+    const value=new Date(s);
+    if(!Number.isFinite(value.getTime()) || localMinute(value)!==s)return NaN;
+    return value.getTime();
+  }
+  hourInput.value=localMinute(new Date(Date.now()+15*60000));
+  get('zone').textContent=Intl.DateTimeFormat().resolvedOptions().timeZone||'Local';
   function validate() {
     const mm=get('mm'), ss=get('ss');
+    const at=fixed();
+    get('relative').hidden=at;
+    get('absolute').hidden=!at;
+    mm.disabled=ss.disabled=at;
+    hourInput.disabled=!at;
     const total=Number(mm.value)*60+Number(ss.value);
-    const ok=mm.validity.valid && ss.validity.valid && total>0 && total<=5999;
-    get('error').hidden=ok;
+    const ms=instant()-Date.now();
+    const ok=at?ms>0 && ms<=24*3600000:mm.validity.valid && ss.validity.valid && total>0 && total<=5999;
+    get('error').hidden=at||ok;
+    get('time-error').hidden=!at||ok;
     get('save').disabled=!ok;
     return ok;
   }
@@ -89,13 +116,15 @@ function sceneDocument(configuration) {
       ending:get('ending').value.trim() || defaults[lang].ending,
       theme:form.elements.theme.value,
       transparent:get('transparent').checked,
-      seconds:Number(get('mm').value)*60+Number(get('ss').value)
+      deadline:fixed()?instant():null,
+      seconds:fixed()?Math.max(1,Math.ceil((instant()-Date.now())/1000)):Number(get('mm').value)*60+Number(get('ss').value)
     };
   }
   function update() {
     clearTimeout(pending);
     if(!validate()) return;
     const options=settings();
+    get('replay-text').textContent=fixed()?(lang==='tr'?'Yenile':'Refresh'):(lang==='tr'?'Yeniden başlat':'Restart');
     preview.srcdoc=sceneDocument(options);
     get('size').textContent=form.elements.shape.value==='tall'?'1080 × 1920':'1920 × 1080';
     get('stage').classList.toggle('tall',form.elements.shape.value==='tall');

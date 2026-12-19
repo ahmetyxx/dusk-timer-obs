@@ -46,6 +46,7 @@
     @keyframes shimmer{from{opacity:.35}to{opacity:.9}}
     @keyframes sweep{to{transform:translateX(-50%) rotate(340deg)}}
     @media(orientation:portrait){.card{width:88vw;transform:translateY(-11vmin)}.orbits{width:208vmin;height:208vmin;bottom:-81vmin}.horizon{height:24%}#time{font-size:29vmin;margin-top:4vmin}#headline{font-size:6vmin}#channel{font-size:4vmin}}
+    #time.long{font-size:17.8vmin;letter-spacing:-.8vmin;margin-block:6.3vmin 4.8vmin}
     @media(prefers-reduced-motion:reduce){.orbits,.sparks,.ended .caption{animation:none}}
   </script>
   <template id="scene">
@@ -95,7 +96,7 @@
             </fieldset>
           </div>
           <div class="monitor"><div id="stage"><iframe id="preview" title="Live preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></div></div>
-          <div class="meta"><span id="size">1920 × 1080</span><button id="replay" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.7 7M4 4v6h6"/></svg><span data-tr="Yeniden başlat">Restart</span></button></div>
+          <div class="meta"><span id="size">1920 × 1080</span><button id="replay" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.7 7M4 4v6h6"/></svg><span id="replay-text">Restart</span></button></div>
         </div>
         <div class="controls">
           <fieldset class="themes">
@@ -109,10 +110,20 @@
           <label><span data-tr="Kanal adı">Channel name</span><input id="name" type="text" value="NIGHT SHIFT" autocomplete="off" maxlength="32" dir="auto"></label>
           <label><span data-tr="Sayaç çalışırken">While counting down</span><input id="heading" type="text" value="Starting soon" maxlength="44" autocomplete="off" dir="auto"></label>
           <label><span data-tr="Süre bitince">When time is up</span><input id="ending" type="text" value="Welcome in" maxlength="44" autocomplete="off" dir="auto"></label>
-          <div class="duration">
+          <fieldset class="shapes modes">
+            <legend class="sr" data-tr="Sayaç türü">Clock mode</legend>
+            <label><input type="radio" name="mode" value="duration" checked><span data-tr="Süre">Duration</span></label>
+            <label><input type="radio" name="mode" value="fixed"><span data-tr="Yayın saati">Go live at</span></label>
+          </fieldset>
+          <div class="duration" id="relative">
             <label><span data-tr="Dakika">Minutes</span><input id="mm" type="number" min="0" max="99" value="5" required inputmode="numeric"></label>
             <label><span data-tr="Saniye">Seconds</span><input id="ss" type="number" min="0" max="59" value="0" required inputmode="numeric"></label>
           </div>
+          <div id="absolute" hidden>
+            <label><span data-tr="Başlama anı">Start time</span> · <span id="zone"></span><input type="datetime-local" id="deadline" disabled required></label>
+            <p class="help" data-tr="Aynı dosyayı tüm sahnelerde kullan. Yenileme bitiş saatini değiştirmez.">Use the same file in every scene. Refreshing keeps the same end time.</p>
+          </div>
+          <p id="time-error" hidden role="alert" data-tr="Önümüzdeki 24 saat içinde geçerli bir saat seç.">Pick a valid time within the next 24 hours.</p>
           <p id="error" hidden role="alert" data-tr="1 saniye ile 99 dakika 59 saniye arasında bir süre gir.">Choose a duration between 1 second and 99 minutes 59 seconds.</p>
           <label class="check"><input id="transparent" type="checkbox"><span data-tr="Şeffaf arka plan">Transparent background</span></label>
           <button id="save" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-tr="Sayacı indir">Download timer</span></button>
@@ -125,11 +136,11 @@
           <li data-tr="İndirdiğin dusk-countdown.html dosyasını sabit bir klasöre koy.">Move the downloaded dusk-countdown.html to a folder you plan to keep.</li>
           <li data-tr="OBS’de Kaynaklar > Ekle > Tarayıcı’yı seç. Yerel dosya kutusunu işaretle ve indirdiğin dosyayı göster.">In OBS, open Sources, add a Browser source, select Local file and choose your download.</li>
           <li data-tr="Genişliği ve yüksekliği ön izleme altındaki gibi ayarla. Tek dosya iki kadraja da uyar.">Set the width and height shown below the preview. One file adapts to both layouts.</li>
-          <li data-tr="Her girişte başa dönmesi için sahne etkin olduğunda tarayıcıyı yenile seçeneğini aç. Süre bitince kendi mesajın görünür.">Enable Refresh browser when scene becomes active to restart on each visit. The final message stays on screen until you refresh.</li>
+          <li data-tr="Süre modunda her girişte başa dönmek için sahne etkin olduğunda tarayıcıyı yenile seçeneğini aç. Yayın saati modunda sayaç sabit bir anda biter.">In Duration mode, enable Refresh browser when scene becomes active to restart on return. Go live at always ends at the selected instant.</li>
         </ol>
       </details>
     </main>
-    <footer><span data-tr="Tüm ayarlar bu tarayıcıda işlenir.">Everything is generated in your browser.</span><span>Dusk &nbsp; / &nbsp; 1.0</span></footer>
+    <footer><span data-tr="Tüm ayarlar bu tarayıcıda işlenir.">Everything is generated in your browser.</span><a href="https://github.com/ahmetyxx/dusk-timer-obs" target="_blank" rel="noreferrer" data-tr="GitHub’da incele ↗">View on GitHub ↗</a></footer>
   </div>
   <script src="timer.js"></script>
 </body></html>

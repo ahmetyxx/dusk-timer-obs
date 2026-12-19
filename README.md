@@ -2,7 +2,7 @@
 
 Design a countdown and download one HTML file. Drop it into OBS as a local Browser Source. Once you have the file, the timer works offline.
 
-[Download the editor](https://github.com/ahmetyxx/dusk-timer-obs/archive/refs/heads/main.zip) · [Türkçe kurulum](#türkçe-kurulum)
+[Try Dusk in your browser](https://ahmetyxx.github.io/dusk-timer-obs/) · [Download the editor](https://github.com/ahmetyxx/dusk-timer-obs/archive/refs/heads/main.zip) · [Türkçe kurulum](#türkçe-kurulum)
 
 ![Dusk editor with a five-minute timer above a sunset](preview.webp)
 
@@ -12,7 +12,9 @@ Design a countdown and download one HTML file. Drop it into OBS as a local Brows
 2. Set a channel name, the opening and closing messages, and a duration between one second and 99 minutes 59 seconds. Pick a palette or check **Transparent background** if you have your own footage.
 3. Click **Download timer**. Move `dusk-countdown.html` to a folder you plan to keep.
 4. In OBS Studio, add a **Browser** source. Enable **Local file** and select that download. Set 1920 × 1080 for landscape or 1080 × 1920 for portrait. The same file works in both.
-5. Enable **Refresh browser when scene becomes active** to restart on return. The final message stays on screen until the source is refreshed.
+5. In Duration mode, enable **Refresh browser when scene becomes active** to restart on return. The final message stays on screen until the source is refreshed.
+
+**One show, two layouts.** For a shared start time, choose **Go live at** and a time in the next 24 hours. The editor shows your local time zone. Use the same downloaded file in a vertical and a landscape scene. Refreshing either one keeps the original deadline. For separate computers, keep their clocks synchronized. Only the countdown is shared. Dusk cannot start a broadcast.
 
 The preview starts over when you edit it. To change a saved timer, download a fresh copy and reselect it in OBS. This tool is silent and does not control OBS or switch scenes. It has no external dependencies, network requests or analytics.
 
@@ -21,6 +23,8 @@ The preview starts over when you edit it. To change a saved timer, download a fr
 ZIP dosyasını çıkar, `index.html` dosyasını aç ve sağ üstten **Türkçe** seç. Kanalını, başlığını, süreyi ve bitiş yazısını düzenle. **Sayacı indir** düğmesi tek bir HTML dosyası oluşturur.
 
 OBS’de **Kaynaklar → Ekle → Tarayıcı** yolunu izle. **Yerel dosya** seçeneğini açıp indirdiğin `dusk-countdown.html` dosyasını seç. Yatay yayın için 1920 × 1080, dikey yayın için 1080 × 1920 kullan. Sahneye her döndüğünde sayacın yeniden başlaması için tarayıcının sahne etkinleştirildiğinde yenilenmesini aç.
+
+Birden çok sahne kullanıyorsan **Yayın saati** seçeneğiyle önümüzdeki 24 saat içinde bir başlangıç saati belirle. Aynı dosyayı dikey ve yatay sahnelere ekle. Sahneyi değiştirsen de geri sayım aynı anda biter. Bu seçenek yayını kendiliğinden başlatmaz.
 
 ## Custom stream screens
 
